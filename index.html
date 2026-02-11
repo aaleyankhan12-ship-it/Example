@@ -1,0 +1,218 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Mini Practice: Todo + Theme</title>
+  <style>
+    :root {
+      --bg: #0b0f19;
+      --card: #121a2b;
+      --text: #e8eefc;
+      --muted: #a9b4d6;
+      --accent: #6aa6ff;
+      --danger: #ff6a6a;
+      --border: rgba(255,255,255,.12);
+    }
+    body.light {
+      --bg: #f6f7fb;
+      --card: #ffffff;
+      --text: #0d1730;
+      --muted: #5a688a;
+      --accent: #2f6bff;
+      --danger: #d62727;
+      --border: rgba(0,0,0,.12);
+    }
+
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: system-ui, -apple-system, Segoe UI, Roboto, Arial, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      display: grid;
+      place-items: center;
+      min-height: 100vh;
+      padding: 24px;
+    }
+
+    .card {
+      width: min(520px, 100%);
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 18px;
+      box-shadow: 0 12px 40px rgba(0,0,0,.25);
+    }
+
+    header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      margin-bottom: 12px;
+    }
+
+    h1 {
+      font-size: 18px;
+      margin: 0;
+    }
+
+    .muted { color: var(--muted); font-size: 13px; margin: 4px 0 0; }
+
+    button {
+      cursor: pointer;
+      border: 1px solid var(--border);
+      background: transparent;
+      color: var(--text);
+      padding: 8px 10px;
+      border-radius: 10px;
+    }
+    button:hover { border-color: var(--accent); }
+
+    form {
+      display: grid;
+      grid-template-columns: 1fr auto;
+      gap: 10px;
+      margin: 14px 0;
+    }
+
+    input {
+      width: 100%;
+      padding: 10px 12px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      background: transparent;
+      color: var(--text);
+      outline: none;
+    }
+    input:focus { border-color: var(--accent); }
+
+    .primary {
+      background: var(--accent);
+      border-color: var(--accent);
+      color: white;
+      font-weight: 600;
+    }
+
+    ul { list-style: none; padding: 0; margin: 10px 0 0; display: grid; gap: 8px; }
+
+    li {
+      display: grid;
+      grid-template-columns: 20px 1fr auto;
+      align-items: center;
+      gap: 10px;
+      padding: 10px 12px;
+      border-radius: 12px;
+      border: 1px solid var(--border);
+    }
+
+    li.done .text { text-decoration: line-through; color: var(--muted); }
+
+    .trash {
+      border-color: transparent;
+      color: var(--danger);
+      padding: 6px 8px;
+    }
+    .trash:hover { border-color: var(--danger); }
+
+    .footer {
+      display: flex;
+      justify-content: space-between;
+      margin-top: 12px;
+      font-size: 13px;
+      color: var(--muted);
+    }
+  </style>
+</head>
+<body>
+  <main class="card">
+    <header>
+      <div>
+        <h1>Practice Todo</h1>
+        <p class="muted">Add items, mark done, delete, and toggle theme.</p>
+      </div>
+      <button id="themeBtn" aria-label="Toggle theme">🌓 Theme</button>
+    </header>
+
+    <form id="todoForm">
+      <input id="todoInput" placeholder="Type a task and press Add…" autocomplete="off" />
+      <button class="primary" type="submit">Add</button>
+    </form>
+
+    <ul id="list"></ul>
+
+    <div class="footer">
+      <span id="count">0 items</span>
+      <button id="clearDone">Clear done</button>
+    </div>
+  </main>
+
+  <script>
+    const body = document.body;
+    const themeBtn = document.getElementById("themeBtn");
+    const form = document.getElementById("todoForm");
+    const input = document.getElementById("todoInput");
+    const list = document.getElementById("list");
+    const count = document.getElementById("count");
+    const clearDone = document.getElementById("clearDone");
+
+    // Tiny state (in-memory)
+    let todos = [];
+
+    function render() {
+      list.innerHTML = "";
+      todos.forEach((t, i) => {
+        const li = document.createElement("li");
+        li.className = t.done ? "done" : "";
+
+        const cb = document.createElement("input");
+        cb.type = "checkbox";
+        cb.checked = t.done;
+        cb.addEventListener("change", () => {
+          todos[i].done = cb.checked;
+          render();
+        });
+
+        const span = document.createElement("span");
+        span.className = "text";
+        span.textContent = t.text;
+
+        const del = document.createElement("button");
+        del.className = "trash";
+        del.type = "button";
+        del.textContent = "Delete";
+        del.addEventListener("click", () => {
+          todos.splice(i, 1);
+          render();
+        });
+
+        li.append(cb, span, del);
+        list.append(li);
+      });
+
+      count.textContent = `${todos.length} item${todos.length === 1 ? "" : "s"}`;
+    }
+
+    form.addEventListener("submit", (e) => {
+      e.preventDefault();
+      const text = input.value.trim();
+      if (!text) return;
+      todos.unshift({ text, done: false });
+      input.value = "";
+      render();
+    });
+
+    clearDone.addEventListener("click", () => {
+      todos = todos.filter(t => !t.done);
+      render();
+    });
+
+    themeBtn.addEventListener("click", () => {
+      body.classList.toggle("light");
+    });
+
+    render();
+  </script>
+</body>
+</html>
